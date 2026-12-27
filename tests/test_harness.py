@@ -585,6 +585,25 @@ def test_routing_layer_fails_closed(tmp_path):
         A.routing_layer(tmp_path)
 
 
+def test_routing_layer_reads_a_hook_command_with_a_prefix(tmp_path, fake_sota):
+    """Known-bad (2026-12-27): the installer put `grep ... ||` before the echo, the old pattern read that
+    as missing, and the run hung at exit with the message hidden."""
+    lib = shutil.copytree(fake_sota, tmp_path / "lib")       # the fixture is shared: never edit it in place
+    f = lib / "scripts" / "install.sh"
+    f.write_text(f.read_text().replace("\"echo 'invoke", "\"grep -qE 'x' || echo 'invoke"))
+    assert A.routing_layer(lib)[0] == "grep -qE 'x' || echo 'invoke the sota skill FIRST'"
+
+
+def test_an_arm_that_cannot_be_set_up_stops_before_any_run(tmp_path, fake_sota, monkeypatch):
+    from agent_evals import cli
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+    monkeypatch.setattr(cli, "run_one", lambda *a, **k: (_ for _ in ()).throw(AssertionError("a run started")))
+    lib = shutil.copytree(fake_sota, tmp_path / "lib")
+    (lib / "scripts" / "install.sh").write_text("# no HOOK_CMD here\n")
+    with pytest.raises(SystemExit, match="cannot read HOOK_CMD"):
+        cli.cmd_run(_args(tmp_path, lib, arms="bare,installed"))
+
+
 def test_manipulation_check_is_v4_only():
     from agent_evals.analyze import analyze, HYPOTHESES_V2, HYPOTHESES_V4
     def row(arm, case, ok, calls):
