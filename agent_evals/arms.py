@@ -230,7 +230,8 @@ def local_base(url: str | None = None) -> str:
     return u
 
 
-def run_env(config_dir: Path, api_key: str, provider: str = "anthropic", model: str = "") -> dict[str, str]:
+def run_env(config_dir: Path, api_key: str, provider: str = "anthropic", model: str = "",
+            extra_body: str = "") -> dict[str, str]:
     home = config_dir / "home"          # the agent's HOME: empty, per run — never the operator's
     home.mkdir(exist_ok=True)           # (the harness keeps the real HOME: podman needs it)
     env = {
@@ -252,6 +253,8 @@ def run_env(config_dir: Path, api_key: str, provider: str = "anthropic", model: 
             env[v] = model
     else:
         env["ANTHROPIC_API_KEY"] = api_key
+    if extra_body:      # Claude Code merges this JSON object into every model request it sends
+        env["CLAUDE_CODE_EXTRA_BODY"] = extra_body
     return env
 
 
