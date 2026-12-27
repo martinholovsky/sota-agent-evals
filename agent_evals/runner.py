@@ -26,7 +26,7 @@ SANDBOX = {"enabled": True, "autoAllowBashIfSandboxed": True, "failIfUnavailable
 class RunConfig:
     model: str
     max_turns: int = 40
-    max_budget_usd: float = 1.00
+    max_budget_usd: float | None = 1.00      # None: a local server, which bills nothing
     timeout_s: int = 900
     sota_root: Path = Path(".")
     provider: str = "anthropic"

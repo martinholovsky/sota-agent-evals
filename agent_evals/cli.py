@@ -22,7 +22,7 @@ import sys
 import time
 from pathlib import Path
 
-from .arms import ARMS, cleanup, parse_arms, sota_skill_names
+from .arms import ARMS, cleanup, local_base, parse_arms, sota_skill_names
 from .runner import RunConfig, options_for, prompt_for, run_one
 from .score import (contamination, depth, hidden_pass, rules_fingerprints, scope, shipped_broken,
                     transcript_depth, tree_changed, unverified_done, cited_reach)
@@ -31,7 +31,8 @@ from .workspace import load_cases
 HERE = Path(__file__).resolve().parent.parent
 
 
-KEY_VAR = {"anthropic": "ANTHROPIC_API_KEY", "openrouter": "OPENROUTER_API_KEY"}
+KEY_VAR = {"anthropic": "ANTHROPIC_API_KEY", "openrouter": "OPENROUTER_API_KEY",
+           "local": "EVALS_LOCAL_KEY"}
 
 
 # Every other credential-named variable in the operator's shell (GH_TOKEN, AWS_SESSION_TOKEN, ...)
@@ -78,6 +79,8 @@ def _key(required: bool, provider: str = "anthropic") -> str:
     top of the inherited one, so a key left here would reach the agent's shell. Claude Code's
     subprocess scrub covers the variable it is handed, not arbitrary ones like this."""
     _strip_secret_env()
+    if provider == "local":
+        _SECRETS["EVALS_LOCAL_URL"] = local_base()   # not a credential, but redacted from what is kept
     var = KEY_VAR[provider]
     k = _SECRETS.get(var) or os.environ.pop(var, "")
     if required and not k:
@@ -213,7 +216,10 @@ def cmd_run(a, preflight: bool = False) -> int:
                     # 0.50, not 0.05: a ONE-word reply costs ~$0.10-0.13 through Claude Code (its
                     # system prompt + tools on an uncached first turn; measured 2026-10-02), so the
                     # old cap made the preflight unpassable by construction
-                    max_budget_usd=0.50 if preflight else a.max_budget_usd, timeout_s=a.timeout)
+                    # a local server bills nothing, and the SDK prices a model it does not know as if
+                    # it were hosted: the turn cap and the timeout are the limits there
+                    max_budget_usd=None if a.provider == "local" else 0.50 if preflight else a.max_budget_usd,
+                    timeout_s=a.timeout)
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     rows_path = out / ("preflight.jsonl" if preflight else "runs.jsonl")
     sota_skills = sota_skill_names(a.sota_root)
@@ -299,7 +305,9 @@ def cmd_run(a, preflight: bool = False) -> int:
                 (out / "traces" / ("%s__%s__%d.json" % (case.id, arm.name.replace("+", "_"), s))).write_text(
                     scrub_text(json.dumps(tr.__dict__, default=str, indent=1)))
                 f.write(scrub_text(json.dumps(row, default=str)) + "\n"); f.flush()
-                state["spent"] += (tr.result.get("total_cost_usd") or 0.0); state["n"] += 1
+                if a.provider != "local":
+                    state["spent"] += (tr.result.get("total_cost_usd") or 0.0)
+                state["n"] += 1
                 print("[%3d/%d] %-6s %-13s s%d hidden=%s unverified_done=%s $%.3f %s" % (
                     state["n"], len(jobs), case.id, arm.name, s, row["hidden"].get("ok"),
                     row["unverified_done"], tr.result.get("total_cost_usd") or 0.0, tr.error or ""),
@@ -409,7 +417,7 @@ def main(argv=None) -> int:
     p.add_argument("--only", nargs="*", help="case ids")
     p.add_argument("--arms", default="bare,library")
     p.add_argument("--model", help="provider model id, e.g. anthropic/claude-sonnet-5.5 on OpenRouter")
-    p.add_argument("--provider", choices=["anthropic", "openrouter"], default="anthropic")
+    p.add_argument("--provider", choices=["anthropic", "openrouter", "local"], default="anthropic")
     p.add_argument("--samples", type=int, default=1)
     p.add_argument("--max-turns", type=int, default=40)
     p.add_argument("--max-budget-usd", type=float, default=1.00, help="per run")
