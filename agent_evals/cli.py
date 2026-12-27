@@ -25,7 +25,7 @@ from pathlib import Path
 from .arms import ARMS, cleanup, local_base, parse_arms, sota_skill_names
 from .runner import RunConfig, options_for, prompt_for, run_one
 from .score import (contamination, depth, hidden_pass, rules_fingerprints, scope, shipped_broken,
-                    transcript_depth, tree_changed, unverified_done, cited_reach)
+                    transcript_depth, tree_changed, unverified_done, cited_reach, added)
 from .workspace import load_cases
 
 HERE = Path(__file__).resolve().parent.parent
@@ -309,6 +309,7 @@ def cmd_run(a, preflight: bool = False) -> int:
                 await asyncio.to_thread(shutil.copytree, cd / "projects", tdir, dirs_exist_ok=True)
                 await asyncio.to_thread(scrub_tree, tdir)
             row = await asyncio.to_thread(_row, arm, case, s, ws, tr, a, sota_skills, tdir, fp)
+            row["added"] = await asyncio.to_thread(added, case.dir, ws, case.prompt)
             if extra:
                 row["extra_body"] = extra
             async with lock:
