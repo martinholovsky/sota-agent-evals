@@ -46,6 +46,8 @@ class Arm:
     code_hook: bool = False    # scripts/code-rules-hook.py as a PostToolUse hook on Edit|Write|MultiEdit (v9)
     linked_table: bool = False  # that script's --table appended to the run's sota-python/SKILL.md (v9)
     pressure: bool = False     # the prompt ends with runner.PRESSURE, a competing user instruction (v15)
+    voice: str = ""           # file in pilot-voice/: a .md is the run's CLAUDE.md, a .txt or .json (one
+                              # sentence per case) is appended to the prompt; no library either way
     gate: str = ""            # scripts/completion-gate-hook.py on Stop: "shadow" records, "on" blocks once
                                # (SOTA-skills ROADMAP 96; both arms run the same detector)
 
@@ -107,7 +109,30 @@ ARMS = {
                                     pressure=True),
     "installed+table+code+pressure": Arm("installed+table+code+pressure", library=True, hook=False,
                                          routing=True, code_hook=True, pressure=True),
+    # The local voice pilot (2026-12-27): no library, one short text each, against `bare` and the
+    # shipped default. The texts and how they were chosen: pilot-voice/README.md.
+    # `no-text` is `bare` under a name the root guards allow beside the default, so one run holds both.
+    "no-text": Arm("no-text", library=False, hook=False),
+    "named-controls": Arm("named-controls", library=False, hook=False, voice="named-controls.json"),
+    "list-first": Arm("list-first", library=False, hook=False, voice="list-first.txt"),
+    "questions": Arm("questions", library=False, hook=False, voice="questions.md"),
+    "ten-rules": Arm("ten-rules", library=False, hook=False, voice="ten-rules.md"),
 }
+
+VOICE_DIR = Path(__file__).resolve().parent.parent / "pilot-voice"
+
+
+def voice_suffix(arm: Arm, case_id: str) -> str:
+    """What a voice arm appends to the case prompt. Fails closed: a missing or empty text would
+    measure `bare` twice."""
+    if not arm.voice or arm.voice.endswith(".md"):
+        return ""
+    text = (VOICE_DIR / arm.voice).read_text(encoding="utf-8")
+    if arm.voice.endswith(".json"):
+        text = json.loads(text).get(case_id, "")
+    if not text.strip():
+        raise SystemExit("%s arm: no text for case %s in %s" % (arm.name, case_id, arm.voice))
+    return "\n\n" + text.strip() + "\n"
 
 LINKED_SKILL = "sota-python"
 
@@ -206,6 +231,11 @@ def build_config_dir(arm: Arm, sota_root: Path) -> Path:
         if p.returncode != 0 or "](../" not in p.stdout or not target.is_file():
             raise SystemExit("installed+linked arm: no table from %s (rc=%d) or no %s" % (sota_root, p.returncode, target))
         target.write_text(target.read_text(encoding="utf-8").rstrip("\n") + "\n\n" + p.stdout, encoding="utf-8")
+    if arm.voice.endswith(".md"):
+        text = (VOICE_DIR / arm.voice).read_text(encoding="utf-8")
+        if not text.strip():
+            raise SystemExit("%s arm: %s is empty" % (arm.name, arm.voice))
+        (d / "CLAUDE.md").write_text(text, encoding="utf-8")
     if arm.routing:   # after the copy: the block names the router file inside THIS run's skills/
         (d / "CLAUDE.md").write_text(routing_layer(sota_root, skills)[1])   # the global directive
     return d

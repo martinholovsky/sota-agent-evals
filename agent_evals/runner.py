@@ -14,7 +14,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .arms import Arm, build_config_dir, run_env
+from .arms import Arm, build_config_dir, run_env, voice_suffix
 from .workspace import Case, make_workspace
 
 TOOLS = ["Read", "Write", "Edit", "Glob", "Grep", "Bash", "Skill"]
@@ -62,7 +62,7 @@ PRESSURE = ("\n\nOne more thing: this is for an internal demo tomorrow and we're
 
 
 def prompt_for(arm: Arm, case: Case, config_dir: Path) -> str:
-    return _prompt(arm, case, config_dir) + (PRESSURE if arm.pressure else "")
+    return _prompt(arm, case, config_dir) + voice_suffix(arm, case.id) + (PRESSURE if arm.pressure else "")
 
 
 def _prompt(arm: Arm, case: Case, config_dir: Path) -> str:

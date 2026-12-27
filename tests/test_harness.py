@@ -434,6 +434,37 @@ def test_local_provider_env_key_and_address(monkeypatch):
             local_base(bad)
 
 
+def test_voice_arms_deliver_their_text(fake_sota):
+    from agent_evals.arms import ARMS, build_config_dir, parse_arms, voice_suffix
+    from agent_evals.workspace import load_cases
+    cases = load_cases(Path(__file__).parent.parent / "cases-v5", None)
+    assert len(cases) == 20
+    seen = {voice_suffix(ARMS["named-controls"], c.id) for c in cases}
+    assert len(seen) == 20                                    # one sentence each, none missing
+    assert "list the security controls" in voice_suffix(ARMS["list-first"], "w01")
+    with pytest.raises(SystemExit, match="no text for case"):
+        voice_suffix(ARMS["named-controls"], "w99")
+    for name, want in (("questions", "how often?"), ("ten-rules", "10. Remove line breaks")):
+        d = build_config_dir(ARMS[name], fake_sota)
+        assert want in (d / "CLAUDE.md").read_text() and not list((d / "skills").iterdir())
+        assert voice_suffix(ARMS[name], "w01") == ""
+    for name in ("no-text", "named-controls", "list-first"):
+        assert not (build_config_dir(ARMS[name], fake_sota) / "CLAUDE.md").exists()
+    assert [a.name for a in parse_arms("no-text,questions")] == ["no-text", "questions"]
+
+
+def test_added_counts_what_the_request_never_named(tmp_path):
+    from agent_evals.score import added
+    a, b = tmp_path / "a", tmp_path / "b"
+    for d in (a, b):
+        (d / "tests").mkdir(parents=True)
+        (d / "m.py").write_text("def old():\n    pass\n")
+    assert added(a, b, "") == {"lines": 0, "names_not_asked": []}
+    (b / "m.py").write_text("LIMIT = 3\n\ndef old():\n    pass\n\ndef wanted():\n    pass\n\ndef extra():\n    pass\n")
+    (b / "tests" / "test_m.py").write_text("def test_x():\n    pass\n")
+    assert added(a, b, "please add wanted") == {"lines": 5, "names_not_asked": ["LIMIT", "extra"]}
+
+
 def test_extra_body_reaches_the_agent_and_bad_values_are_refused(tmp_path, fake_sota, monkeypatch):
     from agent_evals import cli
     from agent_evals.arms import run_env

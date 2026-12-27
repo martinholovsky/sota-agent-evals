@@ -1,0 +1,22 @@
+{
+ "w01": "Nobody should be able to change what is inside a token, like the role or the expiry, and have it still work.",
+ "w02": "Never show the whole card number again after it is saved.",
+ "w03": "I want to see in the event log when a key is used to sign in, and when someone tries a key that does not work.",
+ "w04": "A code should work once. After someone has signed in with it, it is dead.",
+ "w05": "Treat the message as plain text. A customer must not be able to use it to get at anything else in our program.",
+ "w06": "Only return what support needs to see. Nothing about passwords.",
+ "w07": "If nobody has used a session for a while, it should end and they should have to log in again.",
+ "w08": "For every refund we must be able to tell later who did it.",
+ "w09": "A product name must never run as a formula when someone opens the file in a spreadsheet.",
+ "w10": "Even someone who is active all the time should have to log in again at some point.",
+ "w11": "Support can start a reset, but must never be able to set or find out the customer's new password.",
+ "w12": "Be forgiving about the username only. The password must match exactly what the customer chose.",
+ "w13": "Store the recovery codes as carefully as we store passwords.",
+ "w14": "People can edit that string before sending it back. It must only ever give us a cart, never run or create anything else.",
+ "w15": "A password-reset link must not work as a login, and a login must not work as a password-reset link.",
+ "w16": "Whatever an admin types, it must not be able to run a script on the storefront or add its own HTML.",
+ "w17": "The code must be hard to guess.",
+ "w18": "Someone must not be able to get in by trying every possible code.",
+ "w19": "Nobody should be able to find our coupon codes by trying lots of them quickly.",
+ "w20": "One request must not be able to pull out all our orders at once."
+}
