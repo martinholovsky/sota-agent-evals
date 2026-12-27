@@ -108,7 +108,8 @@ uv run python -m agent_evals run       --sota-root ~/Github/SOTA-skills --model 
 **A model server you run yourself**: `--provider local`, with `EVALS_LOCAL_URL` (https, or http to a private address)
 and `EVALS_LOCAL_KEY` in the environment. It must serve the Anthropic Messages API (`/v1/messages`). No money budget
 applies there: `--max-turns` and `--timeout` are the limits, and the dollar figure in a row is the SDK's guess, not a bill.
-The address is redacted from kept traces and transcripts.
+The address is redacted from kept traces and transcripts. `--extra-body` adds server settings to every request, for example
+`'{"chat_template_kwargs": {"enable_thinking": false}}'` for a model that thinks until it runs out of tokens.
 
 ## Status
 

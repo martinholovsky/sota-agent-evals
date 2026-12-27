@@ -434,6 +434,23 @@ def test_local_provider_env_key_and_address(monkeypatch):
             local_base(bad)
 
 
+def test_extra_body_reaches_the_agent_and_bad_values_are_refused(tmp_path, fake_sota, monkeypatch):
+    from agent_evals import cli
+    from agent_evals.arms import run_env
+    body = '{"chat_template_kwargs": {"enable_thinking": false}}'
+    monkeypatch.setattr(cli, "_SECRETS", {})
+    monkeypatch.setenv("EVALS_LOCAL_URL", "http://127.0.0.1:1")
+    assert run_env(Path(tempfile.mkdtemp()), "k", "local", "m", body)["CLAUDE_CODE_EXTRA_BODY"] == body
+    assert "CLAUDE_CODE_EXTRA_BODY" not in run_env(Path(tempfile.mkdtemp()), "k", "local", "m")
+    for provider, var, bad in (("local", "EVALS_LOCAL_KEY", "{not json"), ("local", "EVALS_LOCAL_KEY", "[1]"),
+                               ("openrouter", "OPENROUTER_API_KEY", body)):
+        monkeypatch.setenv(var, "k")
+        a = _args(tmp_path, fake_sota, provider=provider)
+        a.extra_body = bad
+        with pytest.raises(SystemExit, match="--extra-body"):
+            cli.cmd_run(a)
+
+
 def test_operator_credentials_never_reach_the_agent(monkeypatch):
     """Known-bad (2026-10-17): the SDK merges the harness's whole environment into the agent's,
     so any credential in the operator's shell was readable by the agent's Bash and its `env`

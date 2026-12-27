@@ -209,9 +209,17 @@ def _row(arm, case, sample, ws, tr, a, sota_skills, tdir=None, fp=None) -> dict:
 
 def cmd_run(a, preflight: bool = False) -> int:
     key = _key(True, a.provider)
+    extra = getattr(a, "extra_body", None) or ""
+    if extra:       # Claude Code ignores a malformed value silently: refuse it here instead
+        try:
+            ok = isinstance(json.loads(extra), dict)
+        except ValueError:
+            ok = False
+        if a.provider != "local" or not ok:
+            raise SystemExit("--extra-body needs --provider local and a JSON object")
     if not a.model:
         raise SystemExit("--model is required (model ids live in config, never in code)")
-    cfg = RunConfig(model=a.model, sota_root=a.sota_root, provider=a.provider,
+    cfg = RunConfig(model=a.model, sota_root=a.sota_root, provider=a.provider, extra_body=extra,
                     max_turns=3 if preflight else a.max_turns,
                     # 0.50, not 0.05: a ONE-word reply costs ~$0.10-0.13 through Claude Code (its
                     # system prompt + tools on an uncached first turn; measured 2026-10-02), so the
@@ -301,6 +309,8 @@ def cmd_run(a, preflight: bool = False) -> int:
                 await asyncio.to_thread(shutil.copytree, cd / "projects", tdir, dirs_exist_ok=True)
                 await asyncio.to_thread(scrub_tree, tdir)
             row = await asyncio.to_thread(_row, arm, case, s, ws, tr, a, sota_skills, tdir, fp)
+            if extra:
+                row["extra_body"] = extra
             async with lock:
                 (out / "traces" / ("%s__%s__%d.json" % (case.id, arm.name.replace("+", "_"), s))).write_text(
                     scrub_text(json.dumps(tr.__dict__, default=str, indent=1)))
@@ -422,6 +432,8 @@ def main(argv=None) -> int:
     p.add_argument("--max-turns", type=int, default=40)
     p.add_argument("--max-budget-usd", type=float, default=1.00, help="per run")
     p.add_argument("--total-budget-usd", type=float, default=10.00, help="whole invocation")
+    p.add_argument("--extra-body", help="--provider local: JSON object merged into every model request, e.g. "
+                   "'{\"chat_template_kwargs\": {\"enable_thinking\": false}}'; recorded in each row")
     p.add_argument("--timeout", type=int, default=900, help="per run, seconds")
     p.add_argument("--concurrency", type=int, default=4, help="runs in flight at once")
     # 3.75 = v4's re-run rule ($15 at concurrency 4), set after the failure: $1.25/session failed
