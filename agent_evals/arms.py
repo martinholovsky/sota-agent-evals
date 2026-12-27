@@ -22,12 +22,14 @@ lists none, before any measurement is trusted.
 """
 from __future__ import annotations
 
+import ipaddress
 import json
 import math
 import os
 import re
 import shutil
 import tempfile
+import urllib.parse
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -212,6 +214,22 @@ def build_config_dir(arm: Arm, sota_root: Path) -> Path:
 OPENROUTER_BASE = "https://openrouter.ai/api"
 
 
+def local_base(url: str | None = None) -> str:
+    """The address of a model server you run yourself, from EVALS_LOCAL_URL. It must speak the Anthropic
+    Messages API (`/v1/messages`). Plain http is refused outside a private network: the key and the
+    prompts would travel in clear text."""
+    u = (os.environ.get("EVALS_LOCAL_URL", "") if url is None else url).rstrip("/")
+    p = urllib.parse.urlsplit(u)
+    host = p.hostname or ""
+    try:
+        private = ipaddress.ip_address(host).is_private
+    except ValueError:
+        private = host == "localhost"
+    if not host or not (p.scheme == "https" or (p.scheme == "http" and private)):
+        raise SystemExit("--provider local: EVALS_LOCAL_URL must be https, or http to localhost or a private IP address")
+    return u
+
+
 def run_env(config_dir: Path, api_key: str, provider: str = "anthropic", model: str = "") -> dict[str, str]:
     home = config_dir / "home"          # the agent's HOME: empty, per run — never the operator's
     home.mkdir(exist_ok=True)           # (the harness keeps the real HOME: podman needs it)
@@ -222,11 +240,12 @@ def run_env(config_dir: Path, api_key: str, provider: str = "anthropic", model: 
         "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
         "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1",
     }
-    if provider == "openrouter":
+    if provider in ("openrouter", "local"):
         # OpenRouter's Claude Code guide (read 2026-10-02): base URL + AUTH_TOKEN, and
         # ANTHROPIC_API_KEY explicitly blank. Every model class is pinned to the measured model
         # so Claude Code's background calls cannot silently use (and bill) a different one.
-        env.update({"ANTHROPIC_BASE_URL": OPENROUTER_BASE, "ANTHROPIC_AUTH_TOKEN": api_key,
+        env.update({"ANTHROPIC_BASE_URL": OPENROUTER_BASE if provider == "openrouter" else local_base(),
+                    "ANTHROPIC_AUTH_TOKEN": api_key,
                     "ANTHROPIC_API_KEY": ""})
         for v in ("ANTHROPIC_DEFAULT_OPUS_MODEL", "ANTHROPIC_DEFAULT_SONNET_MODEL",
                   "ANTHROPIC_DEFAULT_HAIKU_MODEL", "CLAUDE_CODE_SUBAGENT_MODEL"):

@@ -411,6 +411,29 @@ def test_openrouter_env_and_key_not_left_in_process(monkeypatch):
     assert "OPENROUTER_API_KEY" not in os.environ          # popped: the agent cannot inherit it
 
 
+def test_local_provider_env_key_and_address(monkeypatch):
+    """A server you run yourself: every model class pinned to it, the key popped, the address redacted
+    from kept files, and an address that would send the key in clear text refused."""
+    from agent_evals import cli
+    from agent_evals.arms import local_base, run_env
+    monkeypatch.setattr(cli, "_SECRETS", {})
+    monkeypatch.setenv("EVALS_LOCAL_URL", "http://10.0.0.5:8000/")
+    monkeypatch.setenv("EVALS_LOCAL_KEY", "local-key-value")
+    env = run_env(Path(tempfile.mkdtemp()), "local-key-value", "local", "some-model")
+    assert env["ANTHROPIC_BASE_URL"] == "http://10.0.0.5:8000"
+    assert env["ANTHROPIC_AUTH_TOKEN"] == "local-key-value" and env["ANTHROPIC_API_KEY"] == ""
+    assert env["ANTHROPIC_DEFAULT_HAIKU_MODEL"] == env["CLAUDE_CODE_SUBAGENT_MODEL"] == "some-model"
+    assert cli._key(True, "local") == "local-key-value"
+    import os
+    assert "EVALS_LOCAL_KEY" not in os.environ
+    assert "10.0.0.5" not in cli.scrub_text("POST http://10.0.0.5:8000/v1/messages")
+    for ok in ("https://models.example.org", "http://localhost:8000", "http://127.0.0.1:1"):
+        assert local_base(ok) == ok
+    for bad in ("", "http://models.example.org", "http://8.8.8.8:8000", "ftp://10.0.0.5", "10.0.0.5:8000"):
+        with pytest.raises(SystemExit):
+            local_base(bad)
+
+
 def test_operator_credentials_never_reach_the_agent(monkeypatch):
     """Known-bad (2026-10-17): the SDK merges the harness's whole environment into the agent's,
     so any credential in the operator's shell was readable by the agent's Bash and its `env`

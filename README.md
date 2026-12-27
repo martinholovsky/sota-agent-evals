@@ -105,6 +105,11 @@ uv run python -m agent_evals run       --sota-root ~/Github/SOTA-skills --model 
     --arms bare,library,hook,library+hook --samples 3 --total-budget-usd 20
 ```
 
+**A model server you run yourself**: `--provider local`, with `EVALS_LOCAL_URL` (https, or http to a private address)
+and `EVALS_LOCAL_KEY` in the environment. It must serve the Anthropic Messages API (`/v1/messages`). No money budget
+applies there: `--max-turns` and `--timeout` are the limits, and the dollar figure in a row is the SDK's guess, not a bill.
+The address is redacted from kept traces and transcripts.
+
 ## Status
 
 - Three case sets, each 20 cases with a selection rule in its header and its own frozen
