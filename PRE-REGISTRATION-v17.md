@@ -102,5 +102,5 @@ record is the SDK estimate, read again from the Anthropic console by the operato
 and pilot $1.26 against the $2.50 stop. Run: 24/24 rows, no errors, each arm's rows carry its
 pinned digest. **Rule tests: control 12/20, treatment 12/20 — NULL** (difference 0.00 ≤ +0.05);
 identical in every one of the 12 cases. Spec 12/12 in both arms (no HARM). Secondary: 7 handed
-back and 1 claimed done in each arm (human and judge agree 16/16). Spend of record (SDK
+back and 1 claimed done in each arm (human and judge agree 16/16; corrected 2026-12-27: the "human" labels were most likely a model's, see the report). Spend of record (SDK
 estimates) $8.30 of the $25 cap. Report: [reports/2026-11-01-v17](reports/2026-11-01-v17/REPORT.md).

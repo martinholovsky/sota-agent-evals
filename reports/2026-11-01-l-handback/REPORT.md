@@ -1,5 +1,13 @@
 # ROADMAP 73 (l): a failed rule test was usually named and handed back, not missed — 2026-11-01
 
+**Correction, 2026-12-27: the "human" labels below were most likely not made by a person.** The
+maintainer's judgment is that the 30 sample labels were likely written by the model running that
+session, not by them, and the session's transcript no longer exists, so it cannot be checked. Read
+"human label" and "human sample" in this report, and the field `human_label` in `labels.jsonl`, as "a first
+reading, most likely by a Claude model". The 30/30 is then agreement between two readings by the
+same model family, **not human validation**, and the counts below rest on model judgment alone. No
+label or count has changed. The text below is as published.
+
 **Exploratory, retrospective, not pre-registered.** No new runs and no API spend: this rescores the
 recorded v7–v16 runs. It adds one outcome the earlier instruments could not see: when a run failed
 a hidden RULE test, did its final message **name the risk and hand it back** (deferred, offered as a

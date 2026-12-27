@@ -1,5 +1,11 @@
 # v17: narrowing the router's exits (ROADMAP 73 (k)) — NULL, 2026-11-01
 
+**Correction, 2026-12-27: the "human" labels in `failure-labels.jsonl` (field `human_label`) were
+most likely written by the model running the session, not by a person** (see the correction in the
+[hand-back report](../2026-11-01-l-handback/REPORT.md) of the same day). The 16/16 is agreement between two model
+readings, not human validation. It affects only the row "failed rule tests: handed back / claimed done / not
+considered"; the rule tests, the spec tests and the NULL verdict come from code. No label or number has changed.
+
 [Pre-registration](../../PRE-REGISTRATION-v17.md), frozen before any run. Same-day A/B on the
 Anthropic API (`claude-sonnet-5-5`), arm `installed+table+code`, 12 seeded `cases-v5` cases.
 Control: SOTA-skills `main` at `3cffee72` (root `7db7bbdd`). Treatment: SOTA-skills #670 at
