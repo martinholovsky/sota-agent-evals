@@ -146,7 +146,9 @@ def routing_layer(sota_root: Path, skills_dir: Path | None = None) -> tuple[str,
     closed: an empty routing layer would be the very defect this arm exists to remove."""
     import subprocess
     src = (sota_root / "scripts" / "install.sh").read_text(encoding="utf-8")
-    m = re.search(r"^readonly HOOK_CMD=\"(echo '.*')\"$", src, re.M)
+    # The whole assignment, evaluated by bash: its shape changed once (a `grep ... ||` prefix that skips
+    # task notifications), and a pattern for the old shape read it as missing.
+    m = re.search(r"^readonly (HOOK_CMD=\".*\")$", src, re.M)
     fn = re.search(r"^emit_routing_block\(\) \{\n.*?\n\}\n", src, re.M | re.S)
     rt_end = re.search(r"^readonly RT_END=(\".*\")$", src, re.M)
     if not m or not fn:
@@ -159,6 +161,10 @@ def routing_layer(sota_root: Path, skills_dir: Path | None = None) -> tuple[str,
     if p.returncode != 0 or "sota" not in block or "router" not in block:
         raise SystemExit("installed arm: emit_routing_block from %s failed (rc=%d): %s"
                          % (sota_root, p.returncode, p.stderr[-300:]))
+    h = subprocess.run(["bash", "-c", "set -euo pipefail\n%s\nprintf %%s \"$HOOK_CMD\"" % m.group(1)],
+                       capture_output=True, text=True)
+    if h.returncode != 0 or "echo '" not in h.stdout:
+        raise SystemExit("installed arm: HOOK_CMD from %s failed (rc=%d): %s" % (sota_root, h.returncode, h.stderr[-300:]))
     need = 0
     for sk in (sota_root / "skills").iterdir():
         f = sk / "SKILL.md"
@@ -167,7 +173,7 @@ def routing_layer(sota_root: Path, skills_dir: Path | None = None) -> tuple[str,
             need += len(" ".join(d.group(1).split())) if d else 0
     need = int(need * 1.25)                 # install.sh's +25% built-in allowance
     frac = min(0.10, max(0.02, math.ceil(need / 800000 * 100) / 100))   # install.sh's formula
-    return m.group(1), block, frac
+    return h.stdout, block, frac
 
 
 HOOK_EVENTS = {"SessionStart": None, "PostToolUse": "Bash", "PostToolUseFailure": "Bash", "Stop": None}

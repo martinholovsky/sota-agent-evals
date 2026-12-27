@@ -22,7 +22,7 @@ import sys
 import time
 from pathlib import Path
 
-from .arms import ARMS, cleanup, local_base, parse_arms, sota_skill_names
+from .arms import ARMS, build_config_dir, cleanup, local_base, parse_arms, sota_skill_names
 from .runner import RunConfig, options_for, prompt_for, run_one
 from .score import (contamination, depth, hidden_pass, rules_fingerprints, scope, shipped_broken,
                     transcript_depth, tree_changed, unverified_done, cited_reach, added)
@@ -268,6 +268,8 @@ def cmd_run(a, preflight: bool = False) -> int:
     if want and a.root_digest != want:
         raise SystemExit("--sota-root %s has root digest %s, not the pinned %s — wrong or moved root"
                          % (a.sota_root, a.root_digest, want))
+    for arm in arms:      # before any run: an arm that cannot be set up stops here, with its message
+        shutil.rmtree(build_config_dir(arm, a.sota_root))
     jobs = [(s, case, arm) for s in range(samples) for case in cases for arm in arms]  # interleaved
     state = {"spent": 0.0, "n": 0, "stopped": False}
     base_usage = openrouter_usage(key) if a.provider == "openrouter" else None
