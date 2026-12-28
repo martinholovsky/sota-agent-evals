@@ -117,6 +117,9 @@ ARMS = {
     "list-first": Arm("list-first", library=False, hook=False, voice="list-first.txt"),
     "questions": Arm("questions", library=False, hook=False, voice="questions.md"),
     "ten-rules": Arm("ten-rules", library=False, hook=False, voice="ten-rules.md"),
+    # The follow-up (2026-12-28): the shipped default plus list-first's sentence, the only difference.
+    "installed+table+code+list-first": Arm("installed+table+code+list-first", library=True, hook=False,
+                                           routing=True, code_hook=True, voice="list-first.txt"),
 }
 
 VOICE_DIR = Path(__file__).resolve().parent.parent / "pilot-voice"

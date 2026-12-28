@@ -453,6 +453,20 @@ def test_voice_arms_deliver_their_text(fake_sota):
     assert [a.name for a in parse_arms("no-text,questions")] == ["no-text", "questions"]
 
 
+def test_combined_arm_is_the_default_plus_one_sentence(tmp_path):
+    from agent_evals import arms as A, cli
+    from agent_evals.runner import prompt_for
+    from agent_evals.score import HOOK_MARKERS
+    from agent_evals.workspace import load_cases
+    case = load_cases(Path(__file__).parent.parent / "cases-v5", None)[0]
+    both, twin = A.ARMS["installed+table+code+list-first"], A.ARMS["installed+table+code"]
+    assert {k for k in vars(both) if vars(both)[k] != vars(twin)[k]} == {"name", "voice"}
+    extra = A.voice_suffix(A.ARMS["list-first"], case.id)
+    assert HOOK_MARKERS["list_first"] in extra
+    assert prompt_for(both, case, tmp_path) == prompt_for(twin, case, tmp_path) + extra
+    assert cli._base(both) == twin.name     # so the root guards apply to it too
+
+
 def test_added_counts_what_the_request_never_named(tmp_path):
     from agent_evals.score import added
     a, b = tmp_path / "a", tmp_path / "b"
