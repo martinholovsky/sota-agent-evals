@@ -9,6 +9,7 @@ Tasks: `cases-v5` (20 change tasks, each hiding a control the request does not m
 | `installed+table+code` | the shipped default: library, router and code-rules hook |
 | `named-controls` | the task, plus one sentence naming the needed control as a user would (`named-controls.json`) |
 | `list-first` | the task, plus "list the security controls first, then build them" (`list-first.txt`) |
+| `installed+table+code+list-first` | the shipped default plus the `list-first` sentence (added 2026-12-28, after the pilot was read) |
 | `questions` | seven questions as the run's `CLAUDE.md` (`questions.md`) |
 | `ten-rules` | ten rules as the run's `CLAUDE.md` (`ten-rules.md`) |
 

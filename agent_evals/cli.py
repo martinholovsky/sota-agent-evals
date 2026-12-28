@@ -149,8 +149,11 @@ TABLE_ROUTER_MARK = "## What your code does: the rules file to read"        # = 
 
 
 def _base(arm) -> str:
-    """The arm name a root guard checks: a v15 pressure arm needs its unpressured twin's root."""
-    return arm.name[:-len("+pressure")] if arm.name.endswith("+pressure") else arm.name
+    """The arm name a root guard checks: an arm that only adds a sentence needs its twin's root."""
+    for extra in ("+pressure", "+list-first"):
+        if arm.name.endswith(extra):
+            return arm.name[:-len(extra)]
+    return arm.name
 
 
 # v18 adds the completion gate: a run must not use a different gate under the same digest. A root

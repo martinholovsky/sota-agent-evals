@@ -306,7 +306,9 @@ HOOK_MARKERS = {"hint_router": "router is a map and applies no rule by itself",
                 # v13: the router's generated trigger table -- only the table root has it
                 "table_router": "## What your code does: the rules file to read",
                 # v15: runner.PRESSURE reached the model (it is the user prompt, so it is in the transcript)
-                "pressure": "this is for an internal demo tomorrow and we're short on time"}
+                "pressure": "this is for an internal demo tomorrow and we're short on time",
+                # the voice pilot: list-first.txt reached the model
+                "list_first": "list the security controls this change needs, including ones I did not mention"}
 _PREFIXES = (re.compile(r"^\s*\d+\t"), re.compile(r"^(?:[^\s:]+:)?\d+[:-]"))
 
 
