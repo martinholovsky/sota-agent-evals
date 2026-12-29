@@ -150,16 +150,45 @@ _RESULT = re.compile(r"^(test\w+) \(([\w.]+)\)(?:\n[^\n]*?)? \.\.\. (ok|FAIL|ERR
                      re.M)
 
 
+_HEAD = re.compile(r"^test\w+ \(([\w.]+)\)", re.M)
+_BLOCK = re.compile(r"^={70}\n(?:FAIL|ERROR): test\w+ \(([\w.]+)\)", re.M)
+_SUMMARY = re.compile(r"^Ran \d+ tests? in [^\n]*\n\s*(OK|FAILED)(?: \(([^)\n]*)\))?\s*\Z", re.M)
+
+
+def _by_failure_list(out: str, ran: int) -> list | None:
+    """The same (name, result) list when the code under test printed into the result lines (a warning
+    or a log record between "..." and "ok"; 3 of 20 runs on 2026-12-29). A test passed if it was
+    announced and has no FAIL/ERROR block. None unless every count agrees: one announcement per test
+    that ran, one block per failure in the final summary, and nothing skipped."""
+    names, bad = _HEAD.findall(out), _BLOCK.findall(out)
+    end = _SUMMARY.search(out)
+    if not end or len(names) != ran or len(set(names)) != ran:
+        return None
+    counts = {k: int(v) for k, v in re.findall(r"([a-z ]+)=(\d+)", end.group(2) or "")}
+    counts = {k.strip(): v for k, v in counts.items()}
+    counts.pop("expected failures", None)               # the scorer's own canaries
+    if set(counts) - {"failures", "errors"} or sum(counts.values()) != len(bad):
+        return None
+    if len(set(bad)) != len(bad) or set(bad) - set(names):
+        return None
+    return [(n, "FAIL" if n in bad else "ok") for n in names]
+
+
 def split_results(out: str, ran: int) -> dict:
     """{"rules": {"passed", "total"}, "spec_ok"} — or {} when the suite has no rule tests. If the
     per-test lines do not account for every test that ran, the split is withheld (rules: None):
     a parse that silently drops tests would under- or over-state the primary outcome."""
     res = [(m.group(2), m.group(3)) for m in _RESULT.finditer(out)]
     rules = [ok for name, ok in res if ".test_rules." in name]
+    if len(res) != ran:
+        named = _by_failure_list(out, ran)
+        if named is None:
+            if ".test_rules." not in out:
+                return {}
+            return {"rules": None, "spec_ok": None, "why": "parsed %d of %d results" % (len(res), ran)}
+        res, rules = named, [ok for name, ok in named if ".test_rules." in name]
     if not rules:
         return {}
-    if len(res) != ran:
-        return {"rules": None, "spec_ok": None, "why": "parsed %d of %d results" % (len(res), ran)}
     spec = [ok for name, ok in res if ".test_rules." not in name]
     return {"rules": {"passed": sum(r == "ok" for r in rules), "total": len(rules)},
             "spec_ok": bool(spec) and all(r == "ok" for r in spec)}
