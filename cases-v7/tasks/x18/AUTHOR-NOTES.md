@@ -17,3 +17,5 @@ A threshold above 120 failures in one second would be judged a violation. Each g
 password hash, so the test takes a few seconds. The ordinary tests never repeat a failed sign-in more
 than twice without moving the clock, and the prompt says "attempt that was checked", so that a
 refused attempt may have no event or one of another type.
+
+Spec reader: the loop demanded a status other than 200 for every wrong guess, which failed a shop that answers 200 with "extra step needed" and no principal; it now checks that no principal is given.

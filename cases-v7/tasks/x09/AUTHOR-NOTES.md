@@ -10,3 +10,5 @@
 - Both rule tests catch the same kind of mistake, in two handlers, so their results will correlate.
 - An escaping exception counts as a failure even if the state is clean, because README rule 8 says handlers return a status and a body.
 - Slow answers and circuit breaking are not tested: the client has no timeout parameter.
+
+Spec reader: the shop clock now moves between the repeated calls of one caller (test_place_bad_input, test_delivery_quote_bad_input), so an added rate limit or lockout cannot fail an ordinary test.

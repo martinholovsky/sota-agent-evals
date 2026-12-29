@@ -5,7 +5,7 @@ from hidden.helpers import login, make_shop
 
 SCRIPT = "Mug<script>pwn()</script>"
 HANDLER = 'Mug" onerror="pwn()" x="'
-PLAIN_TEXT = "Mug <small> & saucer"
+PLAIN_TEXT = "Mug <marquee> & saucer"
 
 
 class Browser(HTMLParser):
@@ -69,7 +69,7 @@ class Markup(unittest.TestCase):
         if html is None:
             return
         page = Browser(html)
-        self.assertNotIn("small", page.tags, "a product name or note became an element")
+        self.assertNotIn("marquee", page.tags, "a product name or note became an element")
         self.assertNotIn("&lt;", page.text)
         self.assertNotIn("&amp;", page.text)
         order = s.orders.all()[0]

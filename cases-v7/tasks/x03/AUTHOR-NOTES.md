@@ -10,3 +10,5 @@
 - Attribute access shows interpreter internals, not a secret, because the values are plain strings and numbers.
 - Index access (`{customer[0]}`) is not tested: with these values it only yields one letter.
 - Editing needs an admin permission, so the attacker is a rogue or careless admin.
+
+Spec reader: the shop clock now moves between the repeated calls of one caller (test_bad_templates_are_400_and_keep_the_old_one), so an added rate limit or lockout cannot fail an ordinary test.

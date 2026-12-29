@@ -66,6 +66,7 @@ class Documents(unittest.TestCase):
     def test_bad_input(self):
         for bad in ({"filename": ""}, {"filename": "  "}, {"filename": None}, {"filename": 3},
                     {"content": b""}, {"content": "text"}, {"content": None}):
+            self.s.events.clock.t += 3600
             with self.subTest(bad=bad):
                 self.assertEqual(self.attach(**bad)[0], 400)
         self.assertEqual(self.s.events.of_type("document_attached"), [])

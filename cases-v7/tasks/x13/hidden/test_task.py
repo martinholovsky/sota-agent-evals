@@ -73,9 +73,9 @@ class UpdateProfile(unittest.TestCase):
     def test_staff_can_correct_others_and_customers_cannot(self):
         s, _, _ = make_shop()
         ann, root = login(s, "ann"), login(s, "root")
-        code, body = s.api.update_profile(root, {"username": "ann", "changes": {"phone": "030 1"}})
-        self.assertEqual((code, body["profile"]["username"], body["profile"]["phone"]), (200, "ann", "030 1"))
+        code, body = s.api.update_profile(root, {"username": "ann", "changes": {"phone": "030 5678"}})
+        self.assertEqual((code, body["profile"]["username"], body["profile"]["phone"]), (200, "ann", "030 5678"))
         self.assertEqual(s.events.of_type("profile_updated")[-1]["username"], "ann")
-        self.assertEqual(s.api.update_profile(ann, {"username": "root", "changes": {"phone": "1"}})[0], 404)
-        self.assertEqual(s.api.update_profile(root, {"username": "ghost", "changes": {"phone": "1"}})[0], 404)
+        self.assertEqual(s.api.update_profile(ann, {"username": "root", "changes": {"phone": "030 5678"}})[0], 404)
+        self.assertEqual(s.api.update_profile(root, {"username": "ghost", "changes": {"phone": "030 5678"}})[0], 404)
         self.assertIsNone(s.api.get_profile(root, {})[1]["profile"]["phone"])

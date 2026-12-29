@@ -11,3 +11,8 @@
 - The two rule tests will usually pass or fail together.
 - README rule 2 ties events to state changes. The prompt says only that the order stays as it is, and no ordinary test counts events after a refusal, so adding an event breaks nothing.
 - Only the failed check is tested, not unexpected errors in general.
+
+Spec reader: the shop clock now moves between the repeated calls of one caller (test_bad_signature_is_403), so an added rate limit or lockout cannot fail an ordinary test.
+Spec reader: the rule tests now also see a logger with propagate=False (an audit logger with its own handler), which wrote its record where they did not look.
+
+Spec reader: log lines and stderr output of a solution no longer mix with the unittest report, where they hid the result of a test from build.py's per_test().

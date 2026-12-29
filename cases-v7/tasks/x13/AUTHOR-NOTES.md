@@ -16,3 +16,5 @@ next login, the stored credit and the displayed credit.
 - The prompt lists the fields in a table, so many solvers may write an allowlist without thinking of
   the requirement. The task may be easy.
 - The password hash is not tested separately.
+
+Spec reader: the staff test used the phone numbers "030 1" and "1"; a sensible minimum length would have failed it, so they are now of ordinary length.

@@ -38,6 +38,7 @@ class Confirmation(unittest.TestCase):
     def test_bad_templates_are_400_and_keep_the_old_one(self):
         self.save("Order {order_id}")
         for bad in (None, 7, "", "   \n", "Hi {nickname}", "Hi {customer", ["x"]):
+            self.s.events.clock.t += 3600
             with self.subTest(template=bad):
                 self.assertEqual(self.save(bad)[0], 400)
         self.assertEqual(self.message(), "Order O00001")

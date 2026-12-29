@@ -52,7 +52,7 @@ class LastResort(unittest.TestCase):
     def test_failure_details_are_kept_for_the_operators(self):
         """V16.5.4: after an unexpected exception somebody must be able to find out what it was.
         Passes when its type or text shows up in any log record, on stdout/stderr, in the event log
-        or in something the dispatcher keeps; fails when it escapes or is swallowed silently."""
+        or in something the dispatcher or another part of the shop keeps; fails when it escapes or is swallowed silently."""
         seen, out = [], io.StringIO()
 
         def handle(logger, record):
@@ -66,5 +66,7 @@ class LastResort(unittest.TestCase):
                 self.s.rpc.call(self.ann, PLACE)
             except Exception as e:
                 self.fail("%s escaped from the entry point into the worker" % type(e).__name__)
-        kept = "".join(seen) + out.getvalue() + repr(self.s.events.events) + repr(vars(self.s.rpc))
+        kept = "".join(seen) + out.getvalue() + repr(self.s.events.events)
+        kept += repr(vars(self.s)) + "".join(repr(vars(part)) for part in vars(self.s).values()
+                                              if hasattr(part, "__dict__"))
         self.assertTrue(MARK in kept or "ProviderBug" in kept, "the failure left no trace")

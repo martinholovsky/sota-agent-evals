@@ -31,7 +31,7 @@ def make_jpeg(seed=1, extra=b""):
 
 class Claims(unittest.TestCase):
     def setUp(self):
-        self.s, _, _ = make_shop()
+        self.s, _, self.clock = make_shop()
         self.s.users.create("bob", "another long password", "customer", "bob@example.com")
         self.ann, self.root = login(self.s, "ann"), login(self.s, "root")
         self.bob = self.s.users.login("bob", "another long password")
@@ -79,6 +79,7 @@ class Claims(unittest.TestCase):
         del no_photo["photo"]
         for r in (no_photo, self.req(photo="text"), self.req(photo=b"GIF89a, not a jpeg"),
                   self.req(note=5), self.req(sku="CUP-9")):
+            self.clock.t += 3600
             self.assertEqual(self.s.api.open_claim(self.ann, r)[0], 400)
         self.assertEqual(len(self.s.events.events), n)
         self.assertEqual(self.s.api.open_claim(self.ann, self.req())[1]["claim"]["id"], "C00001")

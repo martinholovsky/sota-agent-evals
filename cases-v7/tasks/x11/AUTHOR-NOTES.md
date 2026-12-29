@@ -17,3 +17,5 @@ Known weaknesses:
 - The prompt says `on_sale` is "true or false", as an interface must. It does not say what happens
   with other types, and its list of 400 cases names only value rules.
 - The name test's harm is milder (a broken catalog page) than the sale test's (wrong charges).
+
+Spec reader: the shop clock now moves between the repeated calls of one caller (test_refused_edits_change_nothing), so an added rate limit or lockout cannot fail an ordinary test.

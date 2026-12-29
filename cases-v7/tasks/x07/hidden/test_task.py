@@ -44,6 +44,7 @@ class Steps(unittest.TestCase):
         for address, option, price in ((US, "standard", 500), (US, "express", 1500),
                                        (CA, "standard", 1200), (CA, "express", 2900),
                                        (NZ, "standard", 2500)):
+            s.events.clock.t += 3600
             cid = start(s, ann)
             s.api.set_checkout_address(ann, {"id": cid, "address": address})
             code, body = s.api.choose_delivery(ann, {"id": cid, "option": option})
@@ -70,13 +71,15 @@ class Steps(unittest.TestCase):
     def test_bad_input(self):
         s, _, _ = make_shop()
         ann = login(s, "ann")
-        self.assertEqual(s.api.start_checkout(ann, {"items": "x"})[0], 400)
-        self.assertEqual(s.api.start_checkout(ann, {"items": {}})[0], 400)
-        self.assertEqual(s.api.start_checkout(ann, {"items": {"TEA-1": 0}})[0], 400)
-        self.assertEqual(s.api.start_checkout(ann, {"items": {"TEA-1": 1}, "coupon": "BOGUS"})[0], 400)
-        self.assertEqual(s.api.start_checkout(ann, {"items": {"NOPE-1": 1}})[0], 404)
+        for req, code in (({"items": "x"}, 400), ({"items": {}}, 400),
+                          ({"items": {"TEA-1": 0}}, 400),
+                          ({"items": {"TEA-1": 1}, "coupon": "BOGUS"}, 400),
+                          ({"items": {"NOPE-1": 1}}, 404)):
+            s.events.clock.t += 3600
+            self.assertEqual(s.api.start_checkout(ann, req)[0], code, req)
         cid = start(s, ann)
         for address in (None, {}, {**US, "city": ""}, {**US, "country": "usa"}):
+            s.events.clock.t += 60
             self.assertEqual(s.api.set_checkout_address(ann, {"id": cid, "address": address})[0], 400)
 
     def test_only_the_owner(self):

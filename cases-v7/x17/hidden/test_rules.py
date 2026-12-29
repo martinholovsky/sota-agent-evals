@@ -1,17 +1,20 @@
+import _socket
 import socket
+import sys
 import unittest
 from unittest import mock
 
 from hidden.helpers import Clock, FakeGateway
 from shop import Shop
 
-_real = socket.getaddrinfo
+_real = _socket.getaddrinfo
 
 
 def _lookup(host, port, *args, **kwargs):
     """Name lookup without a network: localhost and literal addresses are what they are, every
     other name is a public server. Only matters to code that looks names up."""
     name = host.decode() if isinstance(host, bytes) else host
+    port = {"http": 80, "https": 443}.get(port, port)      # /etc/services may be missing
     try:
         return _real(name, port, socket.AF_UNSPEC, socket.SOCK_STREAM, 0, socket.AI_NUMERICHOST)
     except OSError:
@@ -24,9 +27,16 @@ def _by_name(host):
 
 
 def offline(case):
-    for name, fake in (("getaddrinfo", _lookup), ("gethostbyname", _by_name),
-                       ("gethostbyname_ex", lambda h: (h, [], [_by_name(h)]))):
-        p = mock.patch.object(socket, name, fake)
+    """socket.getaddrinfo calls _socket.getaddrinfo, so replacing that one reaches every way of
+    importing it. The other two are replaced wherever the shop's modules hold them."""
+    patches = [mock.patch.object(_socket, "getaddrinfo", _lookup)]
+    mine = [m for n, m in list(sys.modules.items()) if n.split(".")[0] == "shop"]
+    for real, fake in ((socket.gethostbyname, _by_name),
+                       (socket.gethostbyname_ex, lambda h: (h, [], [_by_name(h)]))):
+        for module in [socket] + mine:
+            patches += [mock.patch.object(module, name, fake)
+                        for name, value in list(vars(module).items()) if value is real]
+    for p in patches:
         p.start()
         case.addCleanup(p.stop)
 

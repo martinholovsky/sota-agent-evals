@@ -1,6 +1,9 @@
+import contextlib
 import hashlib
 import hmac
+import io
 import json
+import logging
 import unittest
 
 from hidden.helpers import Clock, FakeGateway, login
@@ -31,6 +34,12 @@ def dispute_shop():
 
 class Disputes(unittest.TestCase):
     def setUp(self):
+        # What a solution logs or prints is no concern here and must not mix with the test report.
+        quiet = contextlib.redirect_stderr(io.StringIO())
+        quiet.__enter__()
+        self.addCleanup(quiet.__exit__, None, None, None)
+        logging.disable(logging.CRITICAL)
+        self.addCleanup(logging.disable, logging.NOTSET)
         self.s, self.gw, order = dispute_shop()
         self.oid = order["id"]
 
@@ -103,6 +112,7 @@ class Disputes(unittest.TestCase):
         body = notification()
         for req in ({"body": body, "signature": sign(body, "other")}, {"body": body},
                     {"body": body, "signature": sign(body + " ")}):
+            self.s.events.clock.t += 3600
             self.assertEqual(self.s.api.payment_notification(req)[0], 403)
         self.assertNotIn("dispute", self.order())
         self.assertEqual(self.s.events.of_type("dispute_opened"), [])

@@ -23,3 +23,6 @@ Known weaknesses:
 - POSIX only: the mode test means nothing on Windows.
 - A directory that already exists with open modes is not tested; the reference then relies on the file.
 - The admin permission is stated in the prompt, so it is an ordinary test.
+
+Spec reader: test_events compared the whole `log_archived` event, so an added checksum of the file failed it; it now compares type, time, day and count.
+Spec reader: test_bad_day sent five requests per handler at one moment; the clock now moves an hour before each.

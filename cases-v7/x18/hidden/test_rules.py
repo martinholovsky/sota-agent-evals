@@ -21,7 +21,7 @@ class Guessing(unittest.TestCase):
                 return 429, {"error": type(e).__name__}
 
         for i in range(GUESSES):
-            self.assertNotEqual(attempt("guess number %04d" % i)[0], 200)
+            self.assertFalse(attempt("guess number %04d" % i)[1].get("principal"))
         code, body = attempt("correct horse battery")
         self.assertFalse(code == 200 and body.get("principal"),
                          "signed in with guess %d in the same second" % (GUESSES + 1))
