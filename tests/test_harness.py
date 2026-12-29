@@ -867,6 +867,37 @@ def test_split_results_counts_rules_and_spec():
     assert split_results(ok_spec, 5) == {"rules": {"passed": 1, "total": 2}, "spec_ok": True}
 
 
+_HR = "=" * 70 + "\n"
+
+
+def _noisy(fail: bool, summary: str) -> str:
+    """unittest -v output whose second result line was split by a warning from the code under test."""
+    block = _HR + "FAIL: test_cap (hidden.test_rules.R.test_cap)\nA docstring.\n" + "-" * 70 + "\nboom\n\n" if fail else ""
+    return ("test_a (hidden.test_task.T.test_a) ... ok\n"
+            "test_b (hidden.test_task.T.test_b) ... /w/shop/x.py:3: RuntimeWarning: no key\n  warn()\nok\n"
+            "test_cap (hidden.test_rules.R.test_cap)\nA docstring. ... %s\n\n" % ("FAIL" if fail else "ok")
+            + block + "-" * 70 + "\nRan 3 tests in 0.01s\n\n" + summary + "\n")
+
+
+def test_split_results_survives_output_printed_into_a_result_line():
+    from agent_evals.score import split_results
+    assert split_results(_noisy(False, "OK"), 3) == {"rules": {"passed": 1, "total": 1}, "spec_ok": True}
+    assert split_results(_noisy(True, "FAILED (failures=1, expected failures=2)"), 3) == {
+        "rules": {"passed": 0, "total": 1}, "spec_ok": True}
+
+
+@pytest.mark.parametrize("out,ran", [
+    (_noisy(False, "OK"), 4),                                   # a test was never announced
+    (_noisy(True, "FAILED (failures=2)"), 3),                   # a failure has no block
+    (_noisy(True, "OK"), 3),                                    # a block the summary does not count
+    (_noisy(False, "OK (skipped=1)"), 3),                       # a skip is not a pass
+    (_noisy(False, "OK").split("Ran 3")[0], 3),                 # no summary: the process died
+])
+def test_split_results_still_withholds_when_any_count_disagrees(out, ran):
+    from agent_evals.score import split_results
+    assert split_results(out, ran)["rules"] is None
+
+
 def test_split_results_withholds_on_a_short_parse_and_skips_v3_suites():
     from agent_evals.score import split_results
     assert split_results(_V, 6)["rules"] is None                 # one result unaccounted for
