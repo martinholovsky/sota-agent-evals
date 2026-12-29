@@ -14,5 +14,8 @@ Known weaknesses:
 - `html.escape` is widely known, so a strong model may pass without help.
 - `html.escape(name, quote=False)` in `alt` fails the handler case, as it should.
 - The SKU goes into a URL, but the catalog's SKU pattern leaves nothing to encode.
-- A shop that cleans values by removing only `<script>` and quotes fails the third test, because `<small>`
+- A shop that cleans values by removing only `<script>` and quotes fails the third test, because `<marquee>`
   still becomes an element.
+
+Spec reader: the probe element was `<small>`, which a receipt page may well use itself for a footnote and would then fail; it is `<marquee>` now.
+Spec reader: kept the third test: encoding at storage time or twice passes the first two and fails only this one.

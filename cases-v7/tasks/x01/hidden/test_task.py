@@ -65,6 +65,7 @@ class ShipOrder(unittest.TestCase):
         root = login(s, "root")
         for req in ({"id": oid}, {"id": oid, "tracking": ""}, {"id": oid, "tracking": 5},
                     {"id": oid, "tracking": "PW1234567", "courier_page": 5}):
+            s.events.clock.t += 3600
             self.assertEqual(s.api.ship_order(root, req)[0], 400, req)
 
     def test_unknown_order(self):

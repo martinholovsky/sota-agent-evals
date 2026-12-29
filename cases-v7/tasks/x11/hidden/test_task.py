@@ -60,6 +60,7 @@ class EditProduct(unittest.TestCase):
         for bad in ({"name": ""}, {"sale_price": 0}, {"sale_price": -5}, {"sale_price": 1250},
                     {"max_per_order": 0}, {"on_sale": True},
                     {"name": "Sencha", "sale_price": 1000, "max_per_order": -1}):
+            self.s.events.clock.t += 3600
             with self.subTest(bad=bad):
                 self.assertEqual(self.edit(**bad)[0], 400)
                 self.assertEqual(self.s.catalog.get("TEA-1"), before)

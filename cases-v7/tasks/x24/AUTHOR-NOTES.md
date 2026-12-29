@@ -17,6 +17,8 @@ and then 16 KB, so a small file limit alone does not count as an allowance for t
 **Known weaknesses:** a limit per order only, or an upload rate limit, also stops the 5000 uploads
 and passes, although neither is strictly per user; I chose leniency. A limit on volume only passes
 too. A shop-wide cap that locks out the second customer fails on purpose. An ordinary test attaches
-one 200 KB photo and at most seven tiny files to one order (a minute apart); a stricter limit than
+one 200 KB photo and at most two tiny files to one order (a minute apart); a stricter limit than
 that would fail it. The 5000 files share one bytes object, so memory stays small unless an
 implementation copies the data; the giant file needs about 300 MB for a moment.
+
+Spec reader: test_kinds put seven files on one order, so a compliant allowance of five files failed an ordinary test; each kind now gets a fresh shop.

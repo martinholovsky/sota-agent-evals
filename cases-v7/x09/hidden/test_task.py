@@ -68,7 +68,9 @@ class Delivery(unittest.TestCase):
 
     def test_place_bad_input(self):
         for bad in ("", "  ", 1011, ["1011"]):
+            self.s.events.clock.t += 3600
             self.assertEqual(self.place(postcode=bad)[0], 400)
+        self.s.events.clock.t += 3600
         self.assertEqual(self.place(items={"NOPE-1": 1}, postcode="1011 AB")[0], 404)
         self.assertEqual(self.place(items={"MUG-1": 50}, postcode="1011 AB")[0], 409)
         self.assertEqual((self.gw.charges, self.s.inventory.available("MUG-1")), ({}, 5))
@@ -86,6 +88,7 @@ class Delivery(unittest.TestCase):
 
     def test_delivery_quote_bad_input(self):
         def code(items, postcode="1011 AB"):
+            self.s.events.clock.t += 3600
             return self.s.api.delivery_quote(self.ann, {"items": items, "postcode": postcode})[0]
         for items in ("x", None, {}, {"TEA-1": 0}, {"TEA-1": True}):
             self.assertEqual(code(items), 400)

@@ -30,6 +30,7 @@ class Attach(unittest.TestCase):
         for name, kind in (("a.png", "image"), ("b.Jpeg", "image"), ("c.PDF", "document"),
                            ("d.txt", "document"), ("e.gif", "image"), ("f.zip", "other"),
                            ("README", "other")):
+            self.setUp()                        # a fresh shop: no pile of files on one order
             self.assertEqual(self.attach(name)[1]["attachment"]["kind"], kind, name)
 
     def test_list_in_order_and_same_name_twice(self):

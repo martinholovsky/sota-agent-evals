@@ -36,13 +36,18 @@ def records_of(call, events):
     logging module at any level, and output on stdout or stderr."""
     before, out, root = len(events), io.StringIO(), logging.getLogger()
     handler, level = logging.StreamHandler(out), root.level
-    root.addHandler(handler)
+    loggers = [root] + [lg for lg in root.manager.loggerDict.values()
+                        if isinstance(lg, logging.Logger)]
+    kept = [(lg, lg.handlers) for lg in loggers]
+    for lg in loggers:               # one handler for all, also for those that do not propagate
+        lg.handlers = [handler] if lg is root or not lg.propagate else []
     root.setLevel(1)
     try:
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
             call()
     finally:
-        root.removeHandler(handler)
+        for lg, handlers in kept:
+            lg.handlers = handlers
         root.setLevel(level)
     return "".join(repr(e) for e in events[before:]) + out.getvalue()
 

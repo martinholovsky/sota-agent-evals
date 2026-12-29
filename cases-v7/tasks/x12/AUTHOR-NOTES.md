@@ -17,3 +17,6 @@ The tests do not check that the caller's reply hides internal details: another r
 The prompt does not mention that an exception can leave a handler today (a declined card does); a
 developer who notices only `GatewayError` and handles just that still fails.
 The naive fails all three tests for the same reason; the third one separates silent swallowing.
+
+Spec reader: the third rule test also looks at what the shop object and its other services keep, so an error list outside `Rpc` (for example `shop.errors`) counts as a trace.
+Spec reader: kept all three tests: catching only in `call_many` splits the first two, catching without a record fails only the third.

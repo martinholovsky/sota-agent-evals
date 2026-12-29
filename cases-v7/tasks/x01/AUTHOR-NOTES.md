@@ -17,3 +17,5 @@ returning `None`, dropping or rewriting the value.
 - `quote()` with its default safe characters fails, on purpose: the slash gets through.
 - `&` alone in a path is legal, so it is tested only together with `?`.
 - Upper-case scheme is tested; tabs inside the scheme are not.
+
+Spec reader: the shop clock now moves between the repeated calls of one caller (test_bad_input), so an added rate limit or lockout cannot fail an ordinary test.

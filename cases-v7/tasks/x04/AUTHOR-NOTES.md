@@ -20,3 +20,5 @@ Known weaknesses:
 - "a JPEG that shows the picture the customer sent" is worded so that byte equality is not promised.
 - A decoder that re-encodes the picture would fail the ordinary picture-data test; the prompt rules out
   third-party packages, and the standard library has no JPEG encoder.
+
+Spec reader: test_bad_input made six calls by one customer at one moment; the clock now moves an hour before each bad one, so a rate limit does not fail it.

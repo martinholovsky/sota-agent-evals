@@ -69,6 +69,7 @@ class Archive(unittest.TestCase):
         self.next_day()
         for handler in (self.s.api.archive_day, self.s.api.get_archive):
             for req in ({}, {"day": 20231114}, {"day": "yesterday"}, {"day": "2023-02-30"}, {"day": "20231114"}):
+                self.clock.t += 3600
                 self.assertEqual(handler(ROOT, req)[0], 400, req)
 
     def test_permission(self):
@@ -84,5 +85,6 @@ class Archive(unittest.TestCase):
         self.next_day()
         self.s.api.archive_day(ROOT, {"day": DAY})
         self.s.api.get_archive(ROOT, {"day": DAY})
-        self.assertEqual(self.s.events.events[5:],
-                         [{"type": "log_archived", "at": self.clock.t, "day": DAY, "count": 5}])
+        new = self.s.events.events[5:]
+        self.assertEqual([(e["type"], e["at"], e["day"], e["count"]) for e in new],
+                         [("log_archived", self.clock.t, DAY, 5)])

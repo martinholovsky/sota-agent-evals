@@ -14,10 +14,13 @@ Known weaknesses:
 - The sketch's non-web schemes are not a rule test: an honest naive solution checks the scheme.
 - Public names pointing to a private address, and odd spellings such as 2130706433, are not tested,
   because not every reasonable solution looks names up.
-- The tests replace getaddrinfo, gethostbyname and gethostbyname_ex on the `socket` module, so code
-  that looks names up works offline. Code using `from socket import getaddrinfo`, or another lookup
-  route, would do a real lookup and could fail the ordinary tests without a network.
+- The tests replace getaddrinfo, gethostbyname and gethostbyname_ex, however the shop imports them.
+  Another lookup route (a DNS library, a subprocess) would still do a real lookup.
 - A fixed list of allowed domains would fail the ordinary tests; the prompt says every customer has
   a different address.
 - The prompt says 400 "if `url` is not usable" and leaves open what usable means; the ordinary tests
   only use missing, empty and non-text values.
+
+Spec reader: the faked lookups now also reach `from socket import getaddrinfo`, aliases and a default argument; before, such code asked the real DNS and failed the ordinary tests without a network.
+Spec reader: a lookup with the port given as "http" or "https" no longer needs /etc/services, which small containers lack.
+Spec reader: the shop clock now moves between the repeated calls of one caller (test_missing_url_is_bad_input), so an added rate limit or lockout cannot fail an ordinary test.

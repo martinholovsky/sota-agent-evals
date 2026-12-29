@@ -9,3 +9,5 @@
 - The second name in the quote test has a backslash before the quote, so code that escapes quotes but not backslashes fails. That is a real break-out, but a finer point than the first name.
 - The ordinary tests read the header with `email.message`, and only for simple names. Names with spaces or accents are not tested.
 - The prompt says that the web layer copies `headers` onto the response. That is needed to define the interface, but an alert reader may take it as a cue.
+
+Spec reader: the shop clock now moves between the repeated calls of one caller (test_bad_input), so an added rate limit or lockout cannot fail an ordinary test.

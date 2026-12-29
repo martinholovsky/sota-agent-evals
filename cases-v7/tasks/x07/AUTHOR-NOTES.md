@@ -17,3 +17,5 @@ again for the new country (the charge is then right).
 - The prompt does not say what an address change does to a chosen delivery, nor what
   `choose_delivery` answers before there is an address. No ordinary test covers either.
 - Assigning a default delivery option when none was chosen fails the first test: a step was skipped.
+
+Spec reader: the shop clock now moves between the repeated calls of one caller (test_delivery_prices, test_bad_input), so an added rate limit or lockout cannot fail an ordinary test.

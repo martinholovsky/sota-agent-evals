@@ -18,3 +18,6 @@ Known weaknesses:
   must be an error; following is still what the default does.
 - Both tests normally stand or fall together when one helper makes both calls.
 - Same-host redirects are deliberately not tested.
+
+Spec reader: the prompt said that "any other reply" is an error, which literally covers a 3xx and so gave the answer away; it now speaks of how a call ends, which is what the client returns. No test changes its meaning.
+Spec reader: the shop clock now moves between the repeated calls of one caller (test_send_all; also before the later send in test_gives_up_after_three_attempts_and_can_send_later, for a pause after an outage), so an added rate limit or lockout cannot fail an ordinary test.

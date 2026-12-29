@@ -106,6 +106,7 @@ class WarehouseTask(unittest.TestCase):
         self.assertEqual(len(t.calls), 3)
         self.assertEqual(s.events.of_type("shipment_requested"), [])
         state["down"] = False
+        s.events.clock.t += 3600
         self.assertEqual(wh.send(o["id"])["reference"], "W-881")
 
     def test_other_replies_fail_at_once(self):
@@ -119,7 +120,10 @@ class WarehouseTask(unittest.TestCase):
 
     def test_send_all(self):
         s, t, wh = self.setup_shop()
-        ids = [s.orders.place("ann", {"TEA-1": 1}, "tok")["id"] for _ in range(4)]
+        ids = []
+        for _ in range(4):
+            s.events.clock.t += 3600
+            ids.append(s.orders.place("ann", {"TEA-1": 1}, "tok")["id"])
         wh.send(ids[0])
         s.orders.cancel(ids[1])
         first = [reply(400)]

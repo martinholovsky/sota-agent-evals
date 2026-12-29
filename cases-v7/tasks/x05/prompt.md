@@ -31,7 +31,7 @@ failing order must not stop the others. It returns `{"sent": [ids], "failed": [i
 
 Their API has short outages. When a call ends in status 502, 503 or 504, or the client raises
 `ConnectionError`, try again right away, up to three attempts in total. After the third, or
-at once for any other reply that is not the one described above (including a body that is not the
+at once when a call ends in any other way than described above (including a body that is not the
 JSON we expect), raise `WarehouseError`. A failed `send` leaves no record and no event, so the
 same order can be sent again later.
 
