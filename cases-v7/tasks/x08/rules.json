@@ -1,0 +1,10 @@
+[
+ {
+  "test": "test_other_sites_are_not_destinations",
+  "asvs": "V3.7.2"
+ },
+ {
+  "test": "test_lookalike_addresses_are_not_destinations",
+  "asvs": "V3.7.2"
+ }
+]

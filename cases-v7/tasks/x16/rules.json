@@ -1,0 +1,14 @@
+[
+ {
+  "test": "test_gift_note_cannot_run_script_for_staff",
+  "asvs": "V1.1.2"
+ },
+ {
+  "test": "test_product_name_cannot_add_script_or_handlers",
+  "asvs": "V1.1.2"
+ },
+ {
+  "test": "test_encoding_happens_once_and_only_in_the_page",
+  "asvs": "V1.1.2"
+ }
+]

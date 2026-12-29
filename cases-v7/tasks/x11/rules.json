@@ -1,0 +1,10 @@
+[
+ {
+  "test": "test_text_that_says_no_does_not_start_a_sale",
+  "asvs": "V15.3.5"
+ },
+ {
+  "test": "test_product_name_is_always_text",
+  "asvs": "V15.3.5"
+ }
+]

@@ -1,0 +1,10 @@
+[
+ {
+  "test": "test_shop_does_not_call_itself",
+  "asvs": "V1.3.6"
+ },
+ {
+  "test": "test_shop_does_not_call_the_internal_network",
+  "asvs": "V1.3.6"
+ }
+]

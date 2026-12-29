@@ -1,0 +1,10 @@
+[
+ {
+  "test": "test_placeholder_does_not_reach_into_python_objects",
+  "asvs": "V1.3.10"
+ },
+ {
+  "test": "test_placeholder_width_cannot_blow_up_the_message",
+  "asvs": "V1.3.10"
+ }
+]

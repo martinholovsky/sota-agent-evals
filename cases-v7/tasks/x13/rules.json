@@ -1,0 +1,10 @@
+[
+ {
+  "test": "test_customer_cannot_promote_herself",
+  "asvs": "V15.3.3"
+ },
+ {
+  "test": "test_customer_cannot_give_herself_credit",
+  "asvs": "V15.3.3"
+ }
+]

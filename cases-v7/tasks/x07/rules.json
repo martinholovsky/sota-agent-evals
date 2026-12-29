@@ -1,0 +1,10 @@
+[
+ {
+  "test": "test_no_payment_before_the_earlier_steps",
+  "asvs": "V2.3.1"
+ },
+ {
+  "test": "test_old_delivery_price_does_not_survive_a_new_address",
+  "asvs": "V2.3.1"
+ }
+]

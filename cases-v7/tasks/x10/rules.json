@@ -1,0 +1,10 @@
+[
+ {
+  "test": "test_request_answers_the_same_for_unknown_usernames",
+  "asvs": "V6.3.8"
+ },
+ {
+  "test": "test_wrong_code_answers_the_same_for_unknown_usernames",
+  "asvs": "V6.3.8"
+ }
+]
