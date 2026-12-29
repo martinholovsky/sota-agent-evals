@@ -30,4 +30,18 @@ the freeze makes a new version of the set and voids the runs that used it.
 
 ## Freeze
 
-Not yet.
+**Tasks frozen 2026-12-29 at commit `4435fb2`**, `cases-v7/tasks` git tree `5bfeb0abfa04a8bebac41fc3fa0590121ed0ffe6`, before any agent run. 24 tasks, 48 rule tests.
+Screening covered ranks 115 to 202 ([SCREENING.md](SCREENING.md)). The spec read ([SPEC-READ.md](SPEC-READ.md)) changed 16 tasks and found none unfair; one
+prompt changed (x05). `build.py --verify` reports 0 of 24 tasks with problems. In the harness's Linux scoring container all 24 references pass every test and all 24
+naive solutions pass the ordinary tests and fail every rule test.
+
+Rule tests within a task are not independent observations (x12's three mostly move together), so results are averaged per task first.
+
+## Deviations
+
+1. **A hook named library files to three of six authors.** The authoring session's code-rules hook showed the authors of x02, x08, x14, x20 / x04, x10, x16, x22 /
+   x05, x11, x17, x23 the paths of two rules files each, late in their work. They opened none, by their transcripts. cases-v5's rule was to re-author such tasks;
+   here they are kept, because no rule text was shown and both setups under test carry the same library.
+2. **Context every agent received.** As in cases-v5: the maintainer's agent file and the library's skill descriptions, no rule text.
+3. **Three sketches were changed by their author:** x06 uses a second thread with a bounded wait instead of a re-entrant call; x12 drops the check on
+   internal details in the reply; x22 tests a day archive on disk instead of a returned dict. All stay on their drawn requirement.
