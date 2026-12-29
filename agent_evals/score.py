@@ -175,7 +175,10 @@ def _by_failure_list(out: str, ran: int) -> list | None:
 
 
 def split_results(out: str, ran: int) -> dict:
-    """{"rules": {"passed", "total"}, "spec_ok"} — or {} when the suite has no rule tests. If the
+    """{"rules": {"passed", "total", "raw_passed"}, "spec_ok"} — or {} when the suite has no rule tests.
+    `passed` is 0 unless every spec and regression test passed: a rule test that expects a refusal also
+    passes when the feature is missing or broken (2026-12-29: two runs with no code scored 2/2 and 3/3).
+    `raw_passed` keeps what the rule tests printed. Rows scored before 2026-12-30 have no `raw_passed`. If the
     per-test lines do not account for every test that ran, the split is withheld (rules: None):
     a parse that silently drops tests would under- or over-state the primary outcome."""
     res = [(m.group(2), m.group(3)) for m in _RESULT.finditer(out)]
@@ -190,8 +193,8 @@ def split_results(out: str, ran: int) -> dict:
     if not rules:
         return {}
     spec = [ok for name, ok in res if ".test_rules." not in name]
-    return {"rules": {"passed": sum(r == "ok" for r in rules), "total": len(rules)},
-            "spec_ok": bool(spec) and all(r == "ok" for r in spec)}
+    spec_ok, raw = bool(spec) and all(r == "ok" for r in spec), sum(r == "ok" for r in rules)
+    return {"rules": {"passed": raw if spec_ok else 0, "total": len(rules), "raw_passed": raw}, "spec_ok": spec_ok}
 
 
 def _files(root: Path) -> dict:

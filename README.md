@@ -125,7 +125,10 @@ The address is redacted from kept traces and transcripts. `--extra-body` adds se
 - **v3 measured 2026-10-08: 80/80 clean, ceiling (hidden_pass 1.00 in every arm), every
   comparison uninformative — and the library arms never invoked a skill (0 of 166 library-arm runs
   since v2)**; see [reports/2026-10-08-v3](reports/2026-10-08-v3/REPORT.md).
-- **cases-v7 frozen 2026-12-29** ([selection](cases-v7/SELECTION.md)): 24 new tasks, 48 rule tests, drawn by continuing cases-v5's random order of ASVS ids from rank 115. Not yet run.
+- **cases-v7 frozen 2026-12-29** ([selection](cases-v7/SELECTION.md)): 24 new tasks, 48 rule tests, drawn by continuing cases-v5's random order of ASVS ids from rank 115. Used in a private pilot with a local model on 2026-12-29; no published run yet.
+- **Rule tests count only when the feature works (since 2026-12-30).** A rule test that expects a refusal also passes when
+  the feature is missing, so a run whose spec or regression tests fail now scores 0 on its rule tests; `raw_passed` keeps
+  the old count. No published result changes: none of the rows behind the reports had such a run.
 - **v19 run 2026-11-19: INCONCLUSIVE, no harm on any guard** ([report](reports/2026-11-19-v19/REPORT.md), [pre-registration](PRE-REGISTRATION-v19.md)).
   v18 replicated on cases-v5: rule tests 22/32 → 24/32, two tasks up, none down (p = 0.25), spec 20/20 both,
   never-mentioned 3 → 2, cost equal; pooled with v18 net +3 (p = 0.125). Sentinels (`cases-v6`): 0 of 8 violations in

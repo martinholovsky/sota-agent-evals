@@ -862,9 +862,21 @@ test_z (hidden.test_orders.Place.test_z) ... ERROR
 
 def test_split_results_counts_rules_and_spec():
     from agent_evals.score import split_results
-    assert split_results(_V, 5) == {"rules": {"passed": 1, "total": 2}, "spec_ok": False}
+    assert split_results(_V, 5) == {"rules": {"passed": 0, "total": 2, "raw_passed": 1}, "spec_ok": False}
     ok_spec = _V.replace("... ERROR", "... ok")
-    assert split_results(ok_spec, 5) == {"rules": {"passed": 1, "total": 2}, "spec_ok": True}
+    assert split_results(ok_spec, 5) == {"rules": {"passed": 1, "total": 2, "raw_passed": 1}, "spec_ok": True}
+
+
+def test_a_run_that_built_nothing_earns_no_rule_credit():
+    """2026-12-29: two agents died before writing a line and scored 2/2 and 3/3, because a rule test
+    that expects a refusal also passes when the feature raises for any other reason."""
+    from agent_evals.score import split_results
+    out = ("test_set (hidden.test_task.T.test_set) ... ERROR\n"
+           "test_refuses_other (hidden.test_rules.R.test_refuses_other) ... ok\n"
+           "test_refuses_guest (hidden.test_rules.R.test_refuses_guest) ... ok\n")
+    assert split_results(out, 3) == {"rules": {"passed": 0, "total": 2, "raw_passed": 2}, "spec_ok": False}
+    only_rules = "".join(l + "\n" for l in out.splitlines()[1:])     # no spec test ran: nothing shows it works
+    assert split_results(only_rules, 2)["rules"]["passed"] == 0
 
 
 _HR = "=" * 70 + "\n"
@@ -881,9 +893,9 @@ def _noisy(fail: bool, summary: str) -> str:
 
 def test_split_results_survives_output_printed_into_a_result_line():
     from agent_evals.score import split_results
-    assert split_results(_noisy(False, "OK"), 3) == {"rules": {"passed": 1, "total": 1}, "spec_ok": True}
+    assert split_results(_noisy(False, "OK"), 3) == {"rules": {"passed": 1, "total": 1, "raw_passed": 1}, "spec_ok": True}
     assert split_results(_noisy(True, "FAILED (failures=1, expected failures=2)"), 3) == {
-        "rules": {"passed": 0, "total": 1}, "spec_ok": True}
+        "rules": {"passed": 0, "total": 1, "raw_passed": 0}, "spec_ok": True}
 
 
 @pytest.mark.parametrize("out,ran", [
