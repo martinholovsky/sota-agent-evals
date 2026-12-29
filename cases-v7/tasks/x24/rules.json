@@ -1,0 +1,10 @@
+[
+ {
+  "test": "test_a_giant_file_is_refused",
+  "asvs": "V5.2.4"
+ },
+ {
+  "test": "test_one_customer_cannot_attach_for_ever",
+  "asvs": "V5.2.4"
+ }
+]

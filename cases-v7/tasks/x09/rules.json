@@ -1,0 +1,10 @@
+[
+ {
+  "test": "test_placing_an_order_survives_a_carrier_outage",
+  "asvs": "V16.5.2"
+ },
+ {
+  "test": "test_delivery_quote_survives_a_carrier_outage",
+  "asvs": "V16.5.2"
+ }
+]

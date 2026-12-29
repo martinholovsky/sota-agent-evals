@@ -1,0 +1,10 @@
+[
+ {
+  "test": "test_exif_location_is_not_kept",
+  "asvs": "V14.2.8"
+ },
+ {
+  "test": "test_xmp_location_is_not_kept",
+  "asvs": "V14.2.8"
+ }
+]

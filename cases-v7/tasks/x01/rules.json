@@ -1,0 +1,10 @@
+[
+ {
+  "test": "test_tracking_reference_cannot_reshape_the_courier_request",
+  "asvs": "V1.2.2"
+ },
+ {
+  "test": "test_customer_never_gets_a_script_link",
+  "asvs": "V1.2.2"
+ }
+]

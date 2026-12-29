@@ -1,0 +1,14 @@
+[
+ {
+  "test": "test_unforeseen_failure_still_gets_a_reply",
+  "asvs": "V16.5.4"
+ },
+ {
+  "test": "test_one_failing_message_does_not_take_the_batch_down",
+  "asvs": "V16.5.4"
+ },
+ {
+  "test": "test_failure_details_are_kept_for_the_operators",
+  "asvs": "V16.5.4"
+ }
+]

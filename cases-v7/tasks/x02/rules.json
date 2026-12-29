@@ -1,0 +1,10 @@
+[
+ {
+  "test": "test_email_stays_when_request_carries_no_password",
+  "asvs": "V7.5.3"
+ },
+ {
+  "test": "test_email_stays_when_password_is_wrong",
+  "asvs": "V7.5.3"
+ }
+]
